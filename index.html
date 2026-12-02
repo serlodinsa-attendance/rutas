@@ -2289,7 +2289,7 @@ function pgHist() {
   var c = pgCfg(), o = [];
   Object.keys(c).forEach(function (k) {
     if (k.indexOf('pag_h_') !== 0 || !Array.isArray(c[k])) return;
-    c[k].forEach(function (r, i) { o.push({ k: k, i: i, f: r[0] || '', c: r[1] || '', cl: r[2] || '', m: Number(r[3]) || 0, pg: r[4] || '' }); });
+    c[k].forEach(function (r, i) { o.push({ k: k, i: i, f: r[0] || '', c: r[1] || '', cl: r[2] || '', m: Number(r[3]) || 0, pg: r[4] || '', pp: r[5] || '' }); });
   });
   return o;
 }
@@ -2400,11 +2400,11 @@ function pgLista() {
   } else {
     var b = pgFiltrar(pgHist()).filter(function (q) { return !PG.anio || pgAnio(q) === PG.anio; });
     b.sort(function (x, y) { var kx = pgEsISO(x.pg) ? x.pg : '', ky = pgEsISO(y.pg) ? y.pg : ''; if (kx !== ky) return kx < ky ? 1 : -1; if (x.k !== y.k) return x.k < y.k ? 1 : -1; return y.i - x.i; });
-    h = '<table class="pgt"><tr><th>Fecha</th><th>Contraseña / No.</th><th>Cliente</th><th>Monto</th><th>Fecha en que pagaron</th><th></th></tr>';
+    h = '<table class="pgt"><tr><th>Fecha</th><th>Contraseña / No.</th><th>Cliente</th><th>Monto</th><th>Fecha prevista de pago</th><th>Fecha en que pagaron</th><th></th></tr>';
     b.forEach(function (q) {
       var ok = pgEsISO(q.pg); tot += q.m; n++;
       h += '<tr><td>' + esc(pgF(q.f)) + '</td><td>' + esc(q.c) + '</td><td><b>' + esc(q.cl) + '</b></td><td style="text-align:right">' + pgQ(q.m) + '</td>' +
-        '<td>' + (ok ? '' : '<i>' + esc(q.pg) + '</i> ') + '<input type="date" value="' + (ok ? q.pg : '') + '" onchange="pgHFecha(\'' + q.k + '\',' + q.i + ',this.value)"></td>' +
+        '<td>' + (q.pp ? esc(pgF(q.pp)) : '—') + '</td><td>' + (ok ? '' : '<i>' + esc(q.pg) + '</i> ') + '<input type="date" value="' + (ok ? q.pg : '') + '" onchange="pgHFecha(\'' + q.k + '\',' + q.i + ',this.value)"></td>' +
         '<td><button onclick="pgDeshacer(\'' + q.k + '\',' + q.i + ')">↩ Deshacer</button></td></tr>';
     });
     if (!n) h += '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:16px">No hay registros con este filtro.</td></tr>';
@@ -2438,22 +2438,34 @@ function pgBorrar(id) {
 }
 function pgCancelar(id) {
   var a = pgPend(), p = null; a.forEach(function (x) { if (x.id === id) p = x; });
-  if (!p || !confirm('¿Marcar como CANCELADA (ya nos pagaron) la factura de ' + p.cl + ' (' + p.c + ') por ' + pgQ(p.m) + '?')) return;
-  var hoy = pgHoy(), k = 'pag_h_' + hoy.slice(0, 4), c = pgCfg();
-  c[k] = (Array.isArray(c[k]) ? c[k] : []).concat([[p.f, p.c, p.cl, p.m, hoy]]);
+  if (!p) return;
+  var old = document.getElementById('pg_cm'); if (old) old.remove();
+  var d = document.createElement('div'); d.id = 'pg_cm';
+  d.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(15,23,42,.5);z-index:9999;display:flex;align-items:center;justify-content:center';
+  d.innerHTML = '<div style="background:#fff;border-radius:12px;padding:20px;width:340px;max-width:90vw"><div style="font-weight:700;margin-bottom:6px">Marcar como cancelada</div><div style="font-size:13px;color:#475569;margin-bottom:12px">' + esc(p.cl) + ' · ' + esc(p.c) + ' · ' + pgQ(p.m) + (p.p ? '<br>Fecha prevista de pago: ' + esc(pgF(p.p)) : '') + '</div><label style="font-size:13px">Fecha en que pagaron</label><input type="date" id="pg_cd" value="' + pgHoy() + '" style="display:block;width:100%;margin:4px 0 14px;padding:8px"><div style="text-align:right"><button onclick="document.getElementById(\'pg_cm\').remove()">Cancelar</button> <button onclick="pgCancelOk(\'' + id + '\')" style="background:#16a34a;color:#fff;font-weight:600">✔ Confirmar</button></div></div>';
+  document.body.appendChild(d);
+}
+function pgCancelOk(id) {
+  var v = document.getElementById('pg_cd').value;
+  if (!pgEsISO(v)) { alert('Elige la fecha en que pagaron.'); return; }
+  var a = pgPend(), p = null; a.forEach(function (x) { if (x.id === id) p = x; });
+  if (!p) return;
+  var k = 'pag_h_' + v.slice(0, 4), c = pgCfg();
+  c[k] = (Array.isArray(c[k]) ? c[k] : []).concat([[p.f, p.c, p.cl, p.m, v, p.p || '']]);
   c.pag_pend = a.filter(function (x) { return x.id !== id; });
+  var m = document.getElementById('pg_cm'); if (m) m.remove();
   pgGuardar(['pag_pend', k], 'Cancelada ✔'); renderPagos();
 }
 function pgDeshacer(k, i) {
   var c = pgCfg(), r = Array.isArray(c[k]) ? c[k][i] : null;
   if (!r || !confirm('¿Regresar a PENDIENTES la factura de ' + r[2] + ' (' + r[1] + ') por ' + pgQ(r[3]) + '?')) return;
   c[k] = c[k].filter(function (x, j) { return j !== i; });
-  c.pag_pend = pgPend().concat([{ id: pgId(), f: r[0], c: r[1], cl: r[2], m: r[3], p: '' }]);
+  c.pag_pend = pgPend().concat([{ id: pgId(), f: r[0], c: r[1], cl: r[2], m: r[3], p: r[5] || '' }]);
   pgGuardar(['pag_pend', k], 'Regresada a pendientes'); renderPagos();
 }
 function pgHFecha(k, i, v) {
   var c = pgCfg(); if (!Array.isArray(c[k]) || !c[k][i]) return;
-  c[k] = c[k].map(function (x, j) { return j === i ? [x[0], x[1], x[2], x[3], v] : x; });
+  c[k] = c[k].map(function (x, j) { return j === i ? [x[0], x[1], x[2], x[3], v, x[5] || ''] : x; });
   pgGuardar([k], 'Fecha guardada'); renderPagos();
 }
 function pgExcel() {
@@ -2475,9 +2487,9 @@ function pgExcel() {
     if (col[e.c]) r.eachCell(function (c) { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: col[e.c] } }; });
   });
   var tr = ws.addRow({ cl: 'TOTAL' }); tr.getCell('m').value = { formula: 'SUM(D2:D' + Math.max(pa.length + 1, 2) + ')', result: t1 }; fmt(tr, ['m']); tr.font = { bold: true };
-  enc(hs, [{ header: 'Fecha', key: 'f', width: 13 }, { header: 'Contraseña / No.', key: 'c', width: 24 }, { header: 'Cliente', key: 'cl', width: 14 }, { header: 'Monto (Q)', key: 'm', width: 16 }, { header: 'Fecha en que pagaron', key: 'p', width: 24 }]);
+  enc(hs, [{ header: 'Fecha', key: 'f', width: 13 }, { header: 'Contraseña / No.', key: 'c', width: 24 }, { header: 'Cliente', key: 'cl', width: 14 }, { header: 'Monto (Q)', key: 'm', width: 16 }, { header: 'Fecha prevista de pago', key: 'pp', width: 24 }, { header: 'Fecha en que pagaron', key: 'p', width: 24 }]);
   var ha = pgHist().sort(function (x, y) { var kx = pgEsISO(x.pg) ? x.pg : x.f, ky = pgEsISO(y.pg) ? y.pg : y.f; return kx < ky ? 1 : kx > ky ? -1 : 0; }), t2 = 0;
-  ha.forEach(function (q) { var r = hs.addRow({ f: dt(q.f), c: q.c, cl: q.cl, m: q.m, p: dt(q.pg) }); t2 += q.m; fmt(r, ['f', 'm', 'p']); });
+  ha.forEach(function (q) { var r = hs.addRow({ f: dt(q.f), c: q.c, cl: q.cl, m: q.m, pp: dt(q.pp), p: dt(q.pg) }); t2 += q.m; fmt(r, ['f', 'm', 'pp', 'p']); });
   var tr2 = hs.addRow({ cl: 'TOTAL' }); tr2.getCell('m').value = { formula: 'SUM(D2:D' + Math.max(ha.length + 1, 2) + ')', result: t2 }; fmt(tr2, ['m']); tr2.font = { bold: true };
   wb.xlsx.writeBuffer().then(function (buf) {
     var blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
