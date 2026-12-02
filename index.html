@@ -2399,7 +2399,7 @@ function pgLista() {
     else h += '<tr class="tot"><td colspan="3">TOTAL (' + n + ')</td><td style="text-align:right">' + pgQ(tot) + '</td><td colspan="3"></td></tr>';
   } else {
     var b = pgFiltrar(pgHist()).filter(function (q) { return !PG.anio || pgAnio(q) === PG.anio; });
-    b.sort(function (x, y) { var kx = pgEsISO(x.pg) ? x.pg : (pgEsISO(x.f) ? x.f : ''), ky = pgEsISO(y.pg) ? y.pg : (pgEsISO(y.f) ? y.f : ''); return kx < ky ? 1 : kx > ky ? -1 : 0; });
+    b.sort(function (x, y) { return x.k < y.k ? 1 : x.k > y.k ? -1 : y.i - x.i; });
     h = '<table class="pgt"><tr><th>Fecha</th><th>Contraseña / No.</th><th>Cliente</th><th>Monto</th><th>Fecha en que pagaron</th><th></th></tr>';
     b.forEach(function (q) {
       var ok = pgEsISO(q.pg); tot += q.m; n++;
