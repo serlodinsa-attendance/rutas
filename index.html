@@ -537,12 +537,12 @@ function renderAsis() {
 }
 function aplicarRol() {
   var rl = USR ? USR.rol : '', an = rl !== 'super', vis = rl === 'asistencia' ? 'asis' : rl === 'liquidacion' ? 'liq' : rl === 'deducciones' ? 'ded' : rl === 'facturacion' ? 'pagos' : 'diesel';
-  document.querySelectorAll('#nav button').forEach(function (b) { b.style.display = an && b.getAttribute('data-v') !== vis ? 'none' : ''; });
+  document.querySelectorAll('#nav button').forEach(function (b) { var dv = b.getAttribute('data-v'); b.style.display = an && (rl === 'facturacion' ? (dv !== 'pagos' && dv !== 'liq') : dv !== vis) ? 'none' : ''; });
   if (an && PRIMERA) {
     document.querySelectorAll('#nav button').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-v') === vis); });
     document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('on', v.id === 'v-' + vis); });
   }
-  PRIMERA = false; if (rl === 'asistencia') renderAsis(); if (rl === 'liquidacion') renderLiq(); if (rl === 'deducciones') dedCargar(); if (rl === 'facturacion') renderPagos();
+  PRIMERA = false; if (rl === 'asistencia') renderAsis(); if (rl === 'liquidacion') renderLiq(); if (rl === 'deducciones') dedCargar(); if (rl === 'facturacion') { renderPagos(); renderLiq(); }
   $('usr').innerHTML = USR ? '<span>👤 ' + esc(USR.nombre) + ' <span class="rol' + (an ? ' an' : '') + '">' + (rl === 'asistencia' ? 'Asistencia' : rl === 'liquidacion' ? 'Liquidación' : rl === 'deducciones' ? 'Deducciones' : rl === 'facturacion' ? 'Facturación' : an ? 'Analista' : 'Superusuario') + '</span></span><button onclick="cambiarClaveUI()">Cambiar clave</button><button onclick="salir()">Salir</button>' : '';
   if ($('cfg-adm')) { $('cfg-adm').style.display = an ? 'none' : ''; if (!an) usrCargar(); var uc = $('us_tab') && $('us_tab').closest('.card'); if (uc) uc.style.display = (USR && USR.adm) ? '' : 'none'; }
 }
