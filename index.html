@@ -562,7 +562,7 @@ function usrCargar() {
   api('listarUsuarios').then(function (l) {
     S.usuarios = l;
     $('us_tab').innerHTML = '<tr><th>Usuario</th><th>Nombre</th><th>Tipo</th><th></th></tr>' + l.map(function (x) {
-      return '<tr><td>' + esc(x.u) + '</td><td>' + esc(x.nombre) + '</td><td>' + (x.rol === 'super' ? 'Superusuario' : x.rol === 'asistencia' ? 'Solo Asistencia' : x.rol === 'liquidacion' ? 'Solo Liquidación' : x.rol === 'deducciones' ? 'Solo Deducciones' : 'Analista (solo Diesel)') + '</td><td><button class="b sec" onclick="usrEditar(\'' + esc(x.u) + '\')">✏️ Editar / nueva clave</button> <button class="b sec" onclick="usrBorrar(\'' + esc(x.u) + '\')">🗑</button></td></tr>';
+      return '<tr><td>' + esc(x.u) + '</td><td>' + esc(x.nombre) + '</td><td>' + (x.rol === 'super' ? 'Superusuario' : x.rol === 'asistencia' ? 'Solo Asistencia' : x.rol === 'liquidacion' ? 'Solo Liquidación' : x.rol === 'deducciones' ? 'Solo Deducciones' : x.rol === 'facturacion' ? 'Solo Facturación' : 'Analista (solo Diesel)') + '</td><td><button class="b sec" onclick="usrEditar(\'' + esc(x.u) + '\')">✏️ Editar / nueva clave</button> <button class="b sec" onclick="usrBorrar(\'' + esc(x.u) + '\')">🗑</button></td></tr>';
     }).join('');
     var sel = $('bt_u'), cur = sel.value;
     sel.innerHTML = '<option value="">Todos los usuarios</option>' + l.map(function (x) { return '<option value="' + esc(x.u) + '">' + esc(x.nombre) + ' (' + esc(x.u) + ')</option>'; }).join('');
