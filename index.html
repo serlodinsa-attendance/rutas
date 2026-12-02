@@ -110,6 +110,15 @@ nav button.low{color:#fca5a5}
 #usr button{border:1px solid #475569;background:transparent;color:#e2e8f0;border-radius:8px;padding:3px 8px;cursor:pointer;font-size:12px}
 .rol{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;background:#dbeafe;color:#1e40af}
 .rol.an{background:#fef3c7;color:#92400e}
+
+.pgk{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.pgk>div{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px 14px;min-width:175px}.pgk b{display:block;font-size:20px}.pgk span{font-size:12px;color:#64748b}.pgk .r b{color:#b91c1c}.pgk .o b{color:#c2410c}.pgk .g b{color:#15803d}
+.pgal{border-radius:10px;padding:9px 12px;margin:6px 0;font-weight:600;font-size:14px}.pgal.r{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}.pgal.o{background:#ffedd5;color:#9a3412;border:1px solid #fdba74}
+.pgw{overflow-x:auto}.pgt{width:100%;border-collapse:collapse;background:#fff}.pgt th{background:#0f172a;color:#fff;text-align:left;padding:8px;font-size:13px;white-space:nowrap}.pgt td{padding:6px 8px;border-bottom:1px solid #e2e8f0;font-size:14px}.pgt tr.ven td{background:#fee2e2}.pgt tr.hoy td{background:#ffedd5}.pgt tr.pro td{background:#fef3c7}.pgt tr.nf td{background:#f1f5f9}.pgt tr.tot td{background:#0f172a;color:#fff;font-weight:700}
+.pgb{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap}.pgb.ven{background:#dc2626;color:#fff}.pgb.hoy{background:#ea580c;color:#fff}.pgb.pro{background:#f59e0b;color:#fff}.pgb.sem{background:#fde68a;color:#92400e}.pgb.ok{background:#dcfce7;color:#166534}.pgb.nf{background:#e2e8f0;color:#475569}
+.pgc{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.pgc button{border-radius:999px}.pgc button.on{background:#0f172a;color:#fff}
+.pgok{background:#16a34a!important;color:#fff!important;border:0!important;font-weight:700}
+.pgf{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin:10px 0}.pgf label{font-size:12px;color:#64748b;display:block}
+
 .dt{font-size:13px}
 .dt th{background:#0f172a;color:#fff;text-align:left;padding:8px 10px;font-weight:600;white-space:nowrap}
 .dt td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -134,7 +143,7 @@ nav button.low{color:#fca5a5}
   <nav id="nav">
     <button data-v="rutas" class="on">Rutas Diarias</button> <button data-v="pedidos">Pedidos</button> <button data-v="liq">Liquidación de rutas</button> <button data-v="asis">Asistencia</button> <button data-v="ded">Deducciones</button>
     <button data-v="costos">Costos de Rutas</button>
-    <button data-v="rent">Rentabilidad</button>
+    <button data-v="rent">Rentabilidad</button> <button data-v="pagos">Cobros</button>
     <button data-v="dicc">Diccionario</button>
     <button data-v="tarifario">Tarifario</button>
     <button data-v="diesel">Diesel</button>
@@ -375,7 +384,7 @@ nav button.low{color:#fca5a5}
     <div class="row" style="margin-top:10px">
       <label class="mut">Usuario<br><input id="us_u" style="width:130px" autocomplete="off" placeholder="ej. maria"></label>
       <label class="mut">Nombre<br><input id="us_n" style="width:180px" autocomplete="off"></label>
-      <label class="mut">Tipo<br><select id="us_r"><option value="super">Superusuario</option><option value="analista">Analista (solo Diesel)</option><option value="asistencia">Solo Asistencia</option><option value="liquidacion">Solo Liquidación</option><option value="deducciones">Solo Deducciones</option></select></label>
+      <label class="mut">Tipo<br><select id="us_r"><option value="super">Superusuario</option><option value="analista">Analista (solo Diesel)</option><option value="asistencia">Solo Asistencia</option><option value="liquidacion">Solo Liquidación</option><option value="deducciones">Solo Deducciones</option><option value="facturacion">Solo Facturación</option></select></label>
       <label class="mut">Clave<br><input id="us_c" type="password" style="width:150px" autocomplete="new-password" placeholder="mín. 6"></label>
       <button class="b ok" onclick="usrGuardar()" style="align-self:flex-end">Guardar usuario</button>
     </div>
@@ -422,6 +431,7 @@ nav button.low{color:#fca5a5}
   </div>
 </section>
 <section id="v-liq" class="view"> <div class="card"> <h2>Liquidación de rutas</h2> <p class="mut">Rutas enviadas desde Rutas Diarias. Abre cada ruta con la flecha para ver destino por destino y marcar devoluciones.</p> <div class="row" style="gap:8px;margin-bottom:8px"> <input id="liq_q" placeholder="Buscar por piloto, código de ruta, placa o destino..." style="flex:1;min-width:220px" oninput="LIQ.q=this.value;renderLiq()"> <input id="liq_f" type="date" title="Día" onchange="LIQ.f=this.value;renderLiq()"> <input id="liq_m" type="month" title="Mes" onchange="LIQ.m=this.value;renderLiq()"> <select id="liq_e" onchange="LIQ.e=this.value;renderLiq()"><option value="">Todas</option><option value="pend">Pendientes de liquidar</option><option value="liq">Liquidadas</option><option value="cobro">Con cobro pendiente</option></select> <button class="b sec" onclick="liqLimpiar()">Limpiar</button> </div> <div id="liq_res" class="mut"></div> </div> <div id="liq_rep"></div> <div id="liq_lista"></div> <div id="liq_vis" onclick="this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:60;align-items:center;justify-content:center"><img id="liq_vis_img" alt="Foto" style="max-width:94%;max-height:94%;border-radius:8px"></div> </section> <section id="v-asis" class="view"><div class="card" id="asis_box"></div></section>
+<section id="v-pagos" class="view"><div id="pg_box"></div></section>
 <section id="v-ded" class="view"><div id="ded_box"></div></section>
 </main>
 
@@ -526,14 +536,14 @@ function renderAsis() {
   });
 }
 function aplicarRol() {
-  var rl = USR ? USR.rol : '', an = rl !== 'super', vis = rl === 'asistencia' ? 'asis' : rl === 'liquidacion' ? 'liq' : rl === 'deducciones' ? 'ded' : 'diesel';
+  var rl = USR ? USR.rol : '', an = rl !== 'super', vis = rl === 'asistencia' ? 'asis' : rl === 'liquidacion' ? 'liq' : rl === 'deducciones' ? 'ded' : rl === 'facturacion' ? 'pagos' : 'diesel';
   document.querySelectorAll('#nav button').forEach(function (b) { b.style.display = an && b.getAttribute('data-v') !== vis ? 'none' : ''; });
   if (an && PRIMERA) {
     document.querySelectorAll('#nav button').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-v') === vis); });
     document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('on', v.id === 'v-' + vis); });
   }
-  PRIMERA = false; if (rl === 'asistencia') renderAsis(); if (rl === 'liquidacion') renderLiq(); if (rl === 'deducciones') dedCargar();
-  $('usr').innerHTML = USR ? '<span>👤 ' + esc(USR.nombre) + ' <span class="rol' + (an ? ' an' : '') + '">' + (rl === 'asistencia' ? 'Asistencia' : rl === 'liquidacion' ? 'Liquidación' : rl === 'deducciones' ? 'Deducciones' : an ? 'Analista' : 'Superusuario') + '</span></span><button onclick="cambiarClaveUI()">Cambiar clave</button><button onclick="salir()">Salir</button>' : '';
+  PRIMERA = false; if (rl === 'asistencia') renderAsis(); if (rl === 'liquidacion') renderLiq(); if (rl === 'deducciones') dedCargar(); if (rl === 'facturacion') renderPagos();
+  $('usr').innerHTML = USR ? '<span>👤 ' + esc(USR.nombre) + ' <span class="rol' + (an ? ' an' : '') + '">' + (rl === 'asistencia' ? 'Asistencia' : rl === 'liquidacion' ? 'Liquidación' : rl === 'deducciones' ? 'Deducciones' : rl === 'facturacion' ? 'Facturación' : an ? 'Analista' : 'Superusuario') + '</span></span><button onclick="cambiarClaveUI()">Cambiar clave</button><button onclick="salir()">Salir</button>' : '';
   if ($('cfg-adm')) { $('cfg-adm').style.display = an ? 'none' : ''; if (!an) usrCargar(); var uc = $('us_tab') && $('us_tab').closest('.card'); if (uc) uc.style.display = (USR && USR.adm) ? '' : 'none'; }
 }
 function cambiarClaveUI() {
@@ -2268,9 +2278,214 @@ document.getElementById('nav').addEventListener('click', function (e) {
   document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('on', v.id === 'v-' + b.getAttribute('data-v')); });
 });
 $('dq').addEventListener('input', renderDicc);
-document.getElementById('nav').addEventListener('click', function () { renderCostos(); renderTarifario(); renderRent(); renderDiesel(); renderLiq(); renderAsis(); renderDed(); });
+document.getElementById('nav').addEventListener('click', function () { renderCostos(); renderTarifario(); renderRent(); renderDiesel(); renderLiq(); renderAsis(); renderDed(); renderPagos(); });
 ['lu', 'lk'].forEach(function (i) { $(i).addEventListener('keydown', function (e) { if (e.key === 'Enter') entrar(); }); });
 $('leye').onclick = function () { var k = $('lk'); k.type = k.type === 'password' ? 'text' : 'password'; };
+/* ---------- Cobros: pagos pendientes de clientes ---------- */
+var PG = { ver: 'pend', cl: '', q: '', anio: '', ed: '', cls: [] };
+function pgCfg() { if (typeof S === 'undefined' || !S) return {}; if (!S.cfg) S.cfg = {}; return S.cfg; }
+function pgPend() { var c = pgCfg(); return Array.isArray(c.pag_pend) ? c.pag_pend : []; }
+function pgHist() {
+  var c = pgCfg(), o = [];
+  Object.keys(c).forEach(function (k) {
+    if (k.indexOf('pag_h_') !== 0 || !Array.isArray(c[k])) return;
+    c[k].forEach(function (r, i) { o.push({ k: k, i: i, f: r[0] || '', c: r[1] || '', cl: r[2] || '', m: Number(r[3]) || 0, pg: r[4] || '' }); });
+  });
+  return o;
+}
+function pgHoy() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function pgEsISO(s) { return /^\d{4}-\d{2}-\d{2}$/.test(s || ''); }
+function pgDias(s) { var a = s.split('-'), h = pgHoy().split('-'); return Math.round((new Date(+a[0], a[1] - 1, +a[2]) - new Date(+h[0], h[1] - 1, +h[2])) / 86400000); }
+function pgF(s) { return pgEsISO(s) ? s.slice(8) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : (s || ''); }
+function pgQ(n) { return 'Q ' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function pgId() { return 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36); }
+function pgEstado(p) {
+  if (!pgEsISO(p.p)) return { t: 'Sin fecha de pago', c: 'nf' };
+  var d = pgDias(p.p);
+  if (d < 0) return { t: 'Vencido hace ' + (-d) + (d === -1 ? ' día' : ' días'), c: 'ven' };
+  if (d === 0) return { t: 'Vence HOY', c: 'hoy' };
+  if (d <= 3) return { t: 'Vence en ' + d + (d === 1 ? ' día' : ' días'), c: 'pro' };
+  if (d <= 7) return { t: 'Vence en ' + d + ' días', c: 'sem' };
+  return { t: 'Vence en ' + d + ' días', c: 'ok' };
+}
+function pgOrden(a) { return a.slice().sort(function (x, y) { var px = x.p || '9999', py = y.p || '9999'; return px < py ? -1 : px > py ? 1 : (x.f < y.f ? -1 : x.f > y.f ? 1 : 0); }); }
+function pgAnio(q) { var s = pgEsISO(q.pg) ? q.pg : q.f; return pgEsISO(s) ? s.slice(0, 4) : ''; }
+function pgGuardar(claves, msg) {
+  setEstado('Guardando...', '#fde68a');
+  var o = {}; claves.forEach(function (k) { o[k] = pgCfg()[k]; });
+  return api('guardarConfig', o).then(function () { setEstado(msg || 'Guardado', '#86efac'); }).catch(function (e) {
+    setEstado('Error: ' + e.message, '#fca5a5');
+    alert('No se pudo guardar: ' + e.message + ' - Recarga la página y revisa que el cambio quedó registrado.');
+  });
+}
+function pgRefrescar() {
+  setEstado('Actualizando...', '#fde68a');
+  api('cargar').then(function (d) {
+    var c = (d && d.config) || {};
+    Object.keys(c).forEach(function (k) { if (k.indexOf('pag_') === 0) pgCfg()[k] = c[k]; });
+    setEstado('Listo', '#86efac'); renderPagos();
+  }).catch(function (e) { setEstado('Error: ' + e.message, '#fca5a5'); });
+}
+function pgVer(v) { PG.ver = v; PG.cl = ''; PG.q = ''; PG.anio = ''; PG.ed = ''; renderPagos(); }
+function pgCl(i) { PG.cl = i < 0 ? '' : (PG.cls[i] || ''); renderPagos(); }
+function pgEditar(id) { PG.ed = id; renderPagos(); }
+function renderPagos() {
+  var box = $('pg_box'), vw = $('v-pagos');
+  if (!box || !vw || !vw.classList.contains('on')) return;
+  var pend = pgPend(), hist = pgHist(), mes = pgHoy().slice(0, 7);
+  var tot = 0, ven = 0, nVen = 0, hoyM = 0, nHoy = 0, sem = 0, nSem = 0, nf = 0, nNf = 0;
+  pend.forEach(function (p) {
+    var m = Number(p.m) || 0, e = pgEstado(p); tot += m;
+    if (e.c === 'ven') { ven += m; nVen++; }
+    else if (e.c === 'hoy') { hoyM += m; nHoy++; }
+    else if (e.c === 'pro' || e.c === 'sem') { sem += m; nSem++; }
+    else if (e.c === 'nf') { nf += m; nNf++; }
+  });
+  var cob = 0, nCob = 0;
+  hist.forEach(function (q) { if (pgEsISO(q.pg) && q.pg.slice(0, 7) === mes) { cob += q.m; nCob++; } });
+  var x = '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:4px"><h2 style="margin:0">Cobros a clientes</h2><span style="flex:1"></span>' +
+    '<button class="' + (PG.ver === 'pend' ? 'b' : '') + '" onclick="pgVer(\'pend\')">Pendientes (' + pend.length + ')</button>' +
+    '<button class="' + (PG.ver === 'canc' ? 'b' : '') + '" onclick="pgVer(\'canc\')">Canceladas (' + hist.length + ')</button>' +
+    '<button onclick="pgRefrescar()">↻ Actualizar</button><button onclick="pgExcel()">📊 Descargar Excel</button></div>';
+  if (nVen) x += '<div class="pgal r">⚠ ' + nVen + (nVen === 1 ? ' factura vencida' : ' facturas vencidas') + ' por ' + pgQ(ven) + ': ya pasó la fecha de pago.</div>';
+  if (nHoy) x += '<div class="pgal o">⏰ ' + nHoy + (nHoy === 1 ? ' pago vence' : ' pagos vencen') + ' HOY por ' + pgQ(hoyM) + '.</div>';
+  x += '<div class="pgk"><div><b>' + pgQ(tot) + '</b><span>Total por cobrar (' + pend.length + ' facturas)</span></div>' +
+    '<div class="r"><b>' + pgQ(ven) + '</b><span>Vencido (' + nVen + ')</span></div>' +
+    '<div class="o"><b>' + pgQ(hoyM + sem) + '</b><span>Vence en 7 días o menos (' + (nHoy + nSem) + ')</span></div>' +
+    '<div><b>' + pgQ(nf) + '</b><span>Sin fecha de pago (' + nNf + ')</span></div>' +
+    '<div class="g"><b>' + pgQ(cob) + '</b><span>Cobrado este mes (' + nCob + ')</span></div></div>';
+  var cls = {};
+  if (PG.ver === 'pend') {
+    var ed = null; if (PG.ed) pend.forEach(function (p) { if (p.id === PG.ed) ed = p; });
+    var todos = {}; pend.forEach(function (p) { todos[p.cl] = 1; }); hist.forEach(function (q) { todos[q.cl] = 1; });
+    x += '<div class="pgf"><div><label>Fecha factura</label><input type="date" id="pg_f" value="' + esc(ed ? ed.f : pgHoy()) + '"></div>' +
+      '<div><label>Contraseña / No.</label><input id="pg_c" value="' + esc(ed ? ed.c : '') + '" style="width:150px"></div>' +
+      '<div><label>Cliente</label><input id="pg_cl" list="pg_dl" value="' + esc(ed ? ed.cl : '') + '" style="width:150px"><datalist id="pg_dl">' + Object.keys(todos).sort().map(function (k) { return '<option value="' + esc(k) + '">'; }).join('') + '</datalist></div>' +
+      '<div><label>Monto (Q)</label><input type="number" step="0.01" id="pg_m" value="' + (ed ? ed.m : '') + '" style="width:130px"></div>' +
+      '<div><label>Fecha de pago</label><input type="date" id="pg_p" value="' + esc(ed ? ed.p : '') + '"></div>' +
+      '<button class="b" onclick="pgForm()">' + (ed ? 'Guardar cambios' : '+ Agregar factura') + '</button>' + (ed ? '<button onclick="pgEditar(\'\')">Cancelar</button>' : '') + '</div>';
+    pend.forEach(function (p) { cls[p.cl] = (cls[p.cl] || 0) + (Number(p.m) || 0); });
+  } else {
+    hist.forEach(function (q) { cls[q.cl] = (cls[q.cl] || 0) + q.m; });
+  }
+  PG.cls = Object.keys(cls).sort();
+  x += '<div class="pgc"><button class="' + (PG.cl ? '' : 'on') + '" onclick="pgCl(-1)">Todos</button>' + PG.cls.map(function (k, i) { return '<button class="' + (PG.cl === k ? 'on' : '') + '" onclick="pgCl(' + i + ')">' + esc(k) + ' · ' + pgQ(cls[k]) + '</button>'; }).join('') + '</div>';
+  x += '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0"><input id="pg_q" placeholder="Buscar contraseña, cliente o monto..." value="' + esc(PG.q) + '" oninput="PG.q=this.value;pgLista()" style="min-width:260px">';
+  if (PG.ver === 'canc') {
+    var ys = {}; hist.forEach(function (q) { var y = pgAnio(q); if (y) ys[y] = 1; });
+    x += '<select onchange="PG.anio=this.value;renderPagos()"><option value="">Todos los años</option>' + Object.keys(ys).sort().reverse().map(function (y) { return '<option value="' + y + '"' + (PG.anio === y ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select>';
+  }
+  x += '</div><div class="pgw" id="pg_tbl"></div>';
+  box.innerHTML = x;
+  pgLista();
+}
+function pgFiltrar(arr) {
+  var q = PG.q.trim().toLowerCase();
+  return arr.filter(function (r) { return (!PG.cl || r.cl === PG.cl) && (!q || (r.c + ' ' + r.cl + ' ' + r.m + ' ' + pgF(r.f)).toLowerCase().indexOf(q) >= 0); });
+}
+function pgLista() {
+  var el = $('pg_tbl'); if (!el) return;
+  var h = '', tot = 0, n = 0;
+  if (PG.ver === 'pend') {
+    var a = pgOrden(pgFiltrar(pgPend()));
+    h = '<table class="pgt"><tr><th>Fecha</th><th>Contraseña / No.</th><th>Cliente</th><th>Monto</th><th>Fecha de pago</th><th>Alerta</th><th></th></tr>';
+    a.forEach(function (p) {
+      var e = pgEstado(p); tot += Number(p.m) || 0; n++;
+      h += '<tr class="' + e.c + '"><td>' + esc(pgF(p.f)) + '</td><td>' + esc(p.c) + '</td><td><b>' + esc(p.cl) + '</b></td><td style="text-align:right">' + pgQ(p.m) + '</td>' +
+        '<td><input type="date" value="' + esc(p.p) + '" onchange="pgFecha(\'' + p.id + '\',this.value)"></td><td><span class="pgb ' + e.c + '">' + esc(e.t) + '</span></td>' +
+        '<td style="white-space:nowrap"><button class="pgok" onclick="pgCancelar(\'' + p.id + '\')">✔ Cancelado</button> <button onclick="pgEditar(\'' + p.id + '\')">✎</button> <button onclick="pgBorrar(\'' + p.id + '\')">🗑</button></td></tr>';
+    });
+    if (!n) h += '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:16px">No hay facturas pendientes con este filtro.</td></tr>';
+    else h += '<tr class="tot"><td colspan="3">TOTAL (' + n + ')</td><td style="text-align:right">' + pgQ(tot) + '</td><td colspan="3"></td></tr>';
+  } else {
+    var b = pgFiltrar(pgHist()).filter(function (q) { return !PG.anio || pgAnio(q) === PG.anio; });
+    b.sort(function (x, y) { var kx = pgEsISO(x.pg) ? x.pg : (pgEsISO(x.f) ? x.f : ''), ky = pgEsISO(y.pg) ? y.pg : (pgEsISO(y.f) ? y.f : ''); return kx < ky ? 1 : kx > ky ? -1 : 0; });
+    h = '<table class="pgt"><tr><th>Fecha</th><th>Contraseña / No.</th><th>Cliente</th><th>Monto</th><th>Fecha en que pagaron</th><th></th></tr>';
+    b.forEach(function (q) {
+      var ok = pgEsISO(q.pg); tot += q.m; n++;
+      h += '<tr><td>' + esc(pgF(q.f)) + '</td><td>' + esc(q.c) + '</td><td><b>' + esc(q.cl) + '</b></td><td style="text-align:right">' + pgQ(q.m) + '</td>' +
+        '<td>' + (ok ? '' : '<i>' + esc(q.pg) + '</i> ') + '<input type="date" value="' + (ok ? q.pg : '') + '" onchange="pgHFecha(\'' + q.k + '\',' + q.i + ',this.value)"></td>' +
+        '<td><button onclick="pgDeshacer(\'' + q.k + '\',' + q.i + ')">↩ Deshacer</button></td></tr>';
+    });
+    if (!n) h += '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:16px">No hay registros con este filtro.</td></tr>';
+    else h += '<tr class="tot"><td colspan="3">TOTAL (' + n + ')</td><td style="text-align:right">' + pgQ(tot) + '</td><td colspan="2"></td></tr>';
+  }
+  el.innerHTML = h + '</table>';
+}
+function pgForm() {
+  var f = $('pg_f').value, c = $('pg_c').value.trim(), cl = $('pg_cl').value.trim().toUpperCase(), m = Math.round(parseFloat($('pg_m').value) * 100) / 100, p = $('pg_p').value;
+  if (!cl) { alert('Escribe el cliente.'); return; }
+  if (!(m > 0)) { alert('Escribe un monto mayor que 0.'); return; }
+  var a = pgPend().slice(), i = -1;
+  a.forEach(function (x, j) { if (x.id === PG.ed) i = j; });
+  var id = i >= 0 ? a[i].id : pgId();
+  if (c && a.some(function (x) { return x.id !== id && x.c === c && x.cl === cl; }) && !confirm('Ya existe una factura con esa contraseña para ' + cl + '. ¿Agregarla de todos modos?')) return;
+  var rec = { id: id, f: f, c: c, cl: cl, m: m, p: p };
+  if (i >= 0) a[i] = rec; else a.push(rec);
+  pgCfg().pag_pend = a; PG.ed = '';
+  pgGuardar(['pag_pend'], i >= 0 ? 'Cambios guardados' : 'Factura agregada'); renderPagos();
+}
+function pgFecha(id, v) {
+  var a = pgPend().slice();
+  a.forEach(function (x, j) { if (x.id === id) a[j] = { id: x.id, f: x.f, c: x.c, cl: x.cl, m: x.m, p: v }; });
+  pgCfg().pag_pend = a; pgGuardar(['pag_pend'], 'Fecha de pago guardada'); renderPagos();
+}
+function pgBorrar(id) {
+  var a = pgPend(), p = null; a.forEach(function (x) { if (x.id === id) p = x; });
+  if (!p || !confirm('¿Borrar esta factura de ' + p.cl + ' (' + p.c + ') por ' + pgQ(p.m) + '? Esto no la marca como pagada.')) return;
+  pgCfg().pag_pend = a.filter(function (x) { return x.id !== id; });
+  pgGuardar(['pag_pend'], 'Factura borrada'); renderPagos();
+}
+function pgCancelar(id) {
+  var a = pgPend(), p = null; a.forEach(function (x) { if (x.id === id) p = x; });
+  if (!p || !confirm('¿Marcar como CANCELADA (ya nos pagaron) la factura de ' + p.cl + ' (' + p.c + ') por ' + pgQ(p.m) + '?')) return;
+  var hoy = pgHoy(), k = 'pag_h_' + hoy.slice(0, 4), c = pgCfg();
+  c[k] = (Array.isArray(c[k]) ? c[k] : []).concat([[p.f, p.c, p.cl, p.m, hoy]]);
+  c.pag_pend = a.filter(function (x) { return x.id !== id; });
+  pgGuardar(['pag_pend', k], 'Cancelada ✔'); renderPagos();
+}
+function pgDeshacer(k, i) {
+  var c = pgCfg(), r = Array.isArray(c[k]) ? c[k][i] : null;
+  if (!r || !confirm('¿Regresar a PENDIENTES la factura de ' + r[2] + ' (' + r[1] + ') por ' + pgQ(r[3]) + '?')) return;
+  c[k] = c[k].filter(function (x, j) { return j !== i; });
+  c.pag_pend = pgPend().concat([{ id: pgId(), f: r[0], c: r[1], cl: r[2], m: r[3], p: '' }]);
+  pgGuardar(['pag_pend', k], 'Regresada a pendientes'); renderPagos();
+}
+function pgHFecha(k, i, v) {
+  var c = pgCfg(); if (!Array.isArray(c[k]) || !c[k][i]) return;
+  c[k] = c[k].map(function (x, j) { return j === i ? [x[0], x[1], x[2], x[3], v] : x; });
+  pgGuardar([k], 'Fecha guardada'); renderPagos();
+}
+function pgExcel() {
+  if (typeof ExcelJS === 'undefined') { alert('No cargó la librería de Excel. Revisa tu internet y recarga la página.'); return; }
+  function dt(s) { return pgEsISO(s) ? new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10))) : (s || ''); }
+  var wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('Pendientes'), hs = wb.addWorksheet('Canceladas');
+  function enc(sh, cols) {
+    sh.columns = cols;
+    var r = sh.getRow(1); r.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+    r.eachCell(function (c) { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F172A' } }; });
+    sh.views = [{ state: 'frozen', ySplit: 1 }];
+  }
+  function fmt(r, cols) { cols.forEach(function (k) { r.getCell(k).numFmt = k === 'm' ? '"Q" #,##0.00' : 'dd/mm/yyyy'; }); }
+  enc(ws, [{ header: 'Fecha', key: 'f', width: 13 }, { header: 'Contraseña / No.', key: 'c', width: 22 }, { header: 'Cliente', key: 'cl', width: 14 }, { header: 'Monto (Q)', key: 'm', width: 16 }, { header: 'Fecha de pago', key: 'p', width: 15 }, { header: 'Estado', key: 'e', width: 24 }]);
+  var col = { ven: 'FFFEE2E2', hoy: 'FFFFEDD5', pro: 'FFFEF3C7', nf: 'FFF1F5F9' }, pa = pgOrden(pgPend()), t1 = 0;
+  pa.forEach(function (p) {
+    var e = pgEstado(p), r = ws.addRow({ f: dt(p.f), c: p.c, cl: p.cl, m: Number(p.m) || 0, p: dt(p.p), e: e.t }); t1 += Number(p.m) || 0;
+    fmt(r, ['f', 'm', 'p']);
+    if (col[e.c]) r.eachCell(function (c) { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: col[e.c] } }; });
+  });
+  var tr = ws.addRow({ cl: 'TOTAL' }); tr.getCell('m').value = { formula: 'SUM(D2:D' + Math.max(pa.length + 1, 2) + ')', result: t1 }; fmt(tr, ['m']); tr.font = { bold: true };
+  enc(hs, [{ header: 'Fecha', key: 'f', width: 13 }, { header: 'Contraseña / No.', key: 'c', width: 24 }, { header: 'Cliente', key: 'cl', width: 14 }, { header: 'Monto (Q)', key: 'm', width: 16 }, { header: 'Fecha en que pagaron', key: 'p', width: 24 }]);
+  var ha = pgHist().sort(function (x, y) { var kx = pgEsISO(x.pg) ? x.pg : x.f, ky = pgEsISO(y.pg) ? y.pg : y.f; return kx < ky ? 1 : kx > ky ? -1 : 0; }), t2 = 0;
+  ha.forEach(function (q) { var r = hs.addRow({ f: dt(q.f), c: q.c, cl: q.cl, m: q.m, p: dt(q.pg) }); t2 += q.m; fmt(r, ['f', 'm', 'p']); });
+  var tr2 = hs.addRow({ cl: 'TOTAL' }); tr2.getCell('m').value = { formula: 'SUM(D2:D' + Math.max(ha.length + 1, 2) + ')', result: t2 }; fmt(tr2, ['m']); tr2.font = { bold: true };
+  wb.xlsx.writeBuffer().then(function (buf) {
+    var blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Cobros a clientes ' + pgHoy() + '.xlsx';
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  });
+}
+
 /* ---------- Deducciones ---------- */
 var DED = { lista: [], ver: 'activas', tipo: '', q: '', ok: false, pend: null };
 var DED_TIPOS = ['Daños', 'Préstamo personal', 'Mecánica', 'Otro'];
