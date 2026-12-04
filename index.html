@@ -385,6 +385,7 @@ nav button.low{color:#fca5a5}
       <label class="mut">Usuario<br><input id="us_u" style="width:130px" autocomplete="off" placeholder="ej. maria"></label>
       <label class="mut">Nombre<br><input id="us_n" style="width:180px" autocomplete="off"></label>
       <label class="mut">Tipo<br><select id="us_r"><option value="super">Superusuario</option><option value="analista">Analista (solo Diesel)</option><option value="asistencia">Solo Asistencia</option><option value="liquidacion">Solo Liquidación</option><option value="deducciones">Solo Deducciones</option><option value="facturacion">Solo Facturación</option></select></label>
+      <div class="mut">Accesos adicionales<br><span style="display:flex;gap:10px;flex-wrap:wrap;padding-top:4px"><label><input type="checkbox" class="us_x" value="analista"> Diesel</label><label><input type="checkbox" class="us_x" value="asistencia"> Asistencia</label><label><input type="checkbox" class="us_x" value="liquidacion"> Liquidación</label><label><input type="checkbox" class="us_x" value="deducciones"> Deducciones</label><label><input type="checkbox" class="us_x" value="facturacion"> Cobros</label></span></div>
       <label class="mut">Clave<br><input id="us_c" type="password" style="width:150px" autocomplete="new-password" placeholder="mín. 6"></label>
       <button class="b ok" onclick="usrGuardar()" style="align-self:flex-end">Guardar usuario</button>
     </div>
@@ -536,13 +537,15 @@ function renderAsis() {
   });
 }
 function aplicarRol() {
-  var rl = USR ? USR.rol : '', an = rl !== 'super', vis = rl === 'asistencia' ? 'asis' : rl === 'liquidacion' ? 'liq' : rl === 'deducciones' ? 'ded' : rl === 'facturacion' ? 'pagos' : 'diesel';
-  document.querySelectorAll('#nav button').forEach(function (b) { var dv = b.getAttribute('data-v'); b.style.display = an && (rl === 'facturacion' ? (dv !== 'pagos' && dv !== 'liq') : dv !== vis) ? 'none' : ''; });
+  var rl = USR ? USR.rol : '', an = rl !== 'super', TABR = { asistencia: ['asis'], liquidacion: ['liq'], deducciones: ['ded'], facturacion: ['pagos', 'liq'], analista: ['diesel'] }, perm = [], vis;
+  [rl].concat((USR && USR.x) || []).forEach(function (r) { perm = perm.concat(TABR[r] || []); });
+  vis = perm[0] || 'diesel';
+  document.querySelectorAll('#nav button').forEach(function (b) { var dv = b.getAttribute('data-v'); b.style.display = an && perm.indexOf(dv) < 0 ? 'none' : ''; });
   if (an && PRIMERA) {
     document.querySelectorAll('#nav button').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-v') === vis); });
     document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('on', v.id === 'v-' + vis); });
   }
-  PRIMERA = false; if (rl === 'asistencia') renderAsis(); if (rl === 'liquidacion') renderLiq(); if (rl === 'deducciones') dedCargar(); if (rl === 'facturacion') { renderPagos(); renderLiq(); }
+  PRIMERA = false; if (perm.indexOf('asis') >= 0) renderAsis(); if (perm.indexOf('liq') >= 0) renderLiq(); if (perm.indexOf('ded') >= 0) dedCargar(); if (perm.indexOf('pagos') >= 0) renderPagos();
   $('usr').innerHTML = USR ? '<span>👤 ' + esc(USR.nombre) + ' <span class="rol' + (an ? ' an' : '') + '">' + (rl === 'asistencia' ? 'Asistencia' : rl === 'liquidacion' ? 'Liquidación' : rl === 'deducciones' ? 'Deducciones' : rl === 'facturacion' ? 'Facturación' : an ? 'Analista' : 'Superusuario') + '</span></span><button onclick="cambiarClaveUI()">Cambiar clave</button><button onclick="salir()">Salir</button>' : '';
   if ($('cfg-adm')) { $('cfg-adm').style.display = an ? 'none' : ''; if (!an) usrCargar(); var uc = $('us_tab') && $('us_tab').closest('.card'); if (uc) uc.style.display = (USR && USR.adm) ? '' : 'none'; }
 }
@@ -558,11 +561,12 @@ function cambiarClaveUI() {
 }
 
 /* ---------- usuarios y bitácora (superusuarios) ---------- */
+var USR_X = { analista: 'Diesel', asistencia: 'Asistencia', liquidacion: 'Liquidación', deducciones: 'Deducciones', facturacion: 'Cobros' };
 function usrCargar() {
   api('listarUsuarios').then(function (l) {
     S.usuarios = l;
     $('us_tab').innerHTML = '<tr><th>Usuario</th><th>Nombre</th><th>Tipo</th><th></th></tr>' + l.map(function (x) {
-      return '<tr><td>' + esc(x.u) + '</td><td>' + esc(x.nombre) + '</td><td>' + (x.rol === 'super' ? 'Superusuario' : x.rol === 'asistencia' ? 'Solo Asistencia' : x.rol === 'liquidacion' ? 'Solo Liquidación' : x.rol === 'deducciones' ? 'Solo Deducciones' : x.rol === 'facturacion' ? 'Solo Facturación' : 'Analista (solo Diesel)') + '</td><td><button class="b sec" onclick="usrEditar(\'' + esc(x.u) + '\')">✏️ Editar / nueva clave</button> <button class="b sec" onclick="usrBorrar(\'' + esc(x.u) + '\')">🗑</button></td></tr>';
+      return '<tr><td>' + esc(x.u) + '</td><td>' + esc(x.nombre) + '</td><td>' + (x.rol === 'super' ? 'Superusuario' : x.rol === 'asistencia' ? 'Solo Asistencia' : x.rol === 'liquidacion' ? 'Solo Liquidación' : x.rol === 'deducciones' ? 'Solo Deducciones' : x.rol === 'facturacion' ? 'Solo Facturación' : 'Analista (solo Diesel)') + (x.x && x.x.length ? ' + ' + x.x.map(function (r) { return USR_X[r] || r; }).join(', ') : '') + '</td><td><button class="b sec" onclick="usrEditar(\'' + esc(x.u) + '\')">✏️ Editar / nueva clave</button> <button class="b sec" onclick="usrBorrar(\'' + esc(x.u) + '\')">🗑</button></td></tr>';
     }).join('');
     var sel = $('bt_u'), cur = sel.value;
     sel.innerHTML = '<option value="">Todos los usuarios</option>' + l.map(function (x) { return '<option value="' + esc(x.u) + '">' + esc(x.nombre) + ' (' + esc(x.u) + ')</option>'; }).join('');
@@ -572,11 +576,12 @@ function usrCargar() {
 function usrEditar(u) {
   var x = (S.usuarios || []).filter(function (y) { return y.u === u; })[0]; if (!x) return;
   $('us_u').value = x.u; $('us_n').value = x.nombre; $('us_r').value = x.rol; $('us_c').value = '';
+  document.querySelectorAll('.us_x').forEach(function (c) { c.checked = (x.x || []).indexOf(c.value) >= 0; });
   $('us_msg').textContent = 'Editando a ' + x.nombre + '. Deja la clave vacía para no cambiarla.';
 }
 function usrGuardar() {
-  api('guardarUsuario', $('us_u').value, $('us_n').value, $('us_r').value, $('us_c').value).then(function () {
-    $('us_msg').textContent = 'Guardado.'; ['us_u', 'us_n', 'us_c'].forEach(function (i) { $(i).value = ''; }); usrCargar();
+  api('guardarUsuario', $('us_u').value, $('us_n').value, $('us_r').value, $('us_c').value, Array.prototype.slice.call(document.querySelectorAll('.us_x:checked')).map(function (c) { return c.value; })).then(function () {
+    $('us_msg').textContent = 'Guardado.'; document.querySelectorAll('.us_x').forEach(function (c) { c.checked = false; }); ['us_u', 'us_n', 'us_c'].forEach(function (i) { $(i).value = ''; }); usrCargar();
   }).catch(function (e) { $('us_msg').textContent = e.message; });
 }
 function usrBorrar(u) {
@@ -607,7 +612,7 @@ function fusionarPedidos(arr) {
 function cargar() {
   setEstado('Cargando...');
   return api('cargar').then(function (r) {
-    USR = { u: r.u || '', nombre: r.nombre || '', rol: r.rol || 'super', adm: !!r.adm }; S.dicc = r.dicc; S.pedidos = r.pedidos; S.cfg = r.config || {}; S.stats = r.stats || {}; S.hoja = r.hoja || '';
+    USR = { u: r.u || '', nombre: r.nombre || '', rol: r.rol || 'super', x: r.x || [], adm: !!r.adm }; S.dicc = r.dicc; S.pedidos = r.pedidos; S.cfg = r.config || {}; S.stats = r.stats || {}; S.hoja = r.hoja || '';
     S.rutas = (r.rutas || []).map(function (x) {
       if (!Array.isArray(x.destinos)) { x.obs = (x.destinos && x.destinos.o) || ''; x.z = (x.destinos && x.destinos.z) || 0; x.c = (x.destinos && x.destinos.c) || {}; x.destinos = (x.destinos && x.destinos.d) || []; } else x.obs = x.obs || '';
       return x;
