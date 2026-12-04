@@ -2614,7 +2614,7 @@ function dedForm(id) {
   var t = d ? d.total : '', modo = d ? d.modo : 'quincenal', sig = d && d.siguiente ? d.siguiente : dedQuincenaDesde(hoy);
   var cu = d ? d.cuota : '', nq = (d && d.modo === 'quincenal' && d.cuota > 0) ? Math.ceil(d.total / d.cuota) : '';
   dedModal('<h3 style="margin:0 0 6px">' + (d ? 'Editar deducción' : 'Nueva deducción') + '</h3>' +
-    '<label>Piloto</label><input id="df_pil" list="df_pl" value="' + esc(d ? d.piloto : '') + '" style="width:100%" autocomplete="off"><datalist id="df_pl">' + dl + '</datalist>' +
+    '<label>Piloto/Auxiliar</label><input id="df_pil" list="df_pl" value="' + esc(d ? d.piloto : '') + '" style="width:100%" autocomplete="off"><datalist id="df_pl">' + dl + '</datalist>' +
     '<label>Tipo</label><select id="df_tipo" style="width:100%">' + DED_TIPOS.map(function (x) { return '<option' + (d && d.tipo === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>' +
     '<label>Concepto (ej. Daños Fuso, Préstamo, Reparación)</label><input id="df_con" value="' + esc(d ? d.concepto : '') + '" style="width:100%">' +
     '<label>Total final a descontar (Q)</label><input id="df_tot" type="number" min="0" step="0.01" value="' + t + '" style="width:100%" oninput="dedForm2(\'t\')">' +
