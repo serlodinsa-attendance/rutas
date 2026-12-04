@@ -2622,16 +2622,20 @@ function dedForm(id) {
     '<div id="df_q" style="display:' + (modo === 'quincenal' ? 'block' : 'none') + '"><div class="row" style="gap:8px"><div style="flex:1"><label>Cantidad de quincenas</label><input id="df_nq" type="number" min="1" step="1" value="' + nq + '" style="width:100%" oninput="dedForm2(\'n\')"></div><div style="flex:1"><label>Descuento por quincena (Q)</label><input id="df_cu" type="number" min="0" step="0.01" value="' + cu + '" style="width:100%" oninput="dedForm2(\'c\')"></div></div></div>' +
     '<label id="df_fl">' + (modo === 'quincenal' ? 'Primera quincena a descontar' : 'Fecha del descuento') + '</label><input id="df_sig" type="date" value="' + sig + '" style="width:100%" oninput="dedForm2(\'f\')">' +
     '<div id="df_res" style="font-size:12px;color:var(--mut);margin-top:6px"></div>' +
-    '<label>Evidencia Daño</label><div id="df_fd" class="dfbox"></div>' +
-    '<label>Evidencia Reparación</label><div id="df_fr" class="dfbox"></div>' +
+    '<label>Evidencia daño / préstamo / otros (puedes agregar varias fotos)</label><div id="df_fd" class="dfbox"></div>' +
+    '<label>Evidencia Reparación (puedes agregar varias fotos)</label><div id="df_fr" class="dfbox"></div>' +
     '<label>Nota (opcional)</label><input id="df_nota" value="' + esc(d ? d.nota || '' : '') + '" style="width:100%">' +
     '<div id="ded_err" style="color:var(--bad);font-size:12px;min-height:16px;margin-top:6px"></div>' +
     '<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="b sec" onclick="dedCerrar()">Cancelar</button><button class="b ok" id="df_ok" onclick="dedGuardarForm(' + (d ? '\'' + d.id + '\'' : '') + ')">Guardar</button></div>');
-  DEDF = { d: { nuevo: '', ex: (d && d.fotoDano) || '', cache: '', quitar: false }, r: { nuevo: '', ex: (d && d.fotoRep) || '', cache: '', quitar: false }, busy: false };
+  DEDF = { d: dedFotoInit(d && d.fotoDano), r: dedFotoInit(d && d.fotoRep), busy: false };
   dedFotoBox('d'); dedFotoBox('r');
   ['d', 'r'].forEach(function (w) {
     var s = DEDF[w];
-    if (s.ex) api('dedFotoGet', s.ex).then(function (u) { s.cache = u; if ($('df_f' + w) && DEDF[w] === s) dedFotoBox(w); }).catch(function () { s.ex = ''; if ($('df_f' + w) && DEDF[w] === s) dedFotoBox(w); });
+    s.ids.forEach(function (id) {
+      var ok = function (u) { s.cache[id] = u; if ($('df_f' + w) && DEDF[w] === s) dedFotoBox(w); };
+      if (DEDFOTOS[id]) ok(DEDFOTOS[id]);
+      else api('dedFotoGet', id).then(function (u) { DEDFOTOS[id] = u; ok(u); }).catch(function () { s.ids = s.ids.filter(function (x) { return x !== id; }); if ($('df_f' + w) && DEDF[w] === s) dedFotoBox(w); });
+    });
   });
   dedForm2('f');
 }
@@ -2663,36 +2667,51 @@ function dedComprimir(file) {
 function dedFotoBox(w) {
   var s = DEDF[w], box = $('df_f' + w);
   if (!box) return;
-  var src = s.nuevo || (!s.quitar && s.cache) || '', h = '';
-  if (src) h += '<img class="dfimg" src="' + src + '"> ';
-  else if (s.ex && !s.quitar) h += '<span style="font-size:12px;color:var(--mut)">Cargando foto...</span> ';
-  if (src || (s.ex && !s.quitar)) h += '<button type="button" class="b sec" onclick="dedFotoQuitar(\'' + w + '\')">Quitar</button> ';
-  h += '<input type="file" accept="image/*" onchange="dedFotoElegir(\'' + w + '\',this)" style="max-width:100%">';
+  var h = '', n = 0;
+  function mini(src, onq) {
+    return '<span style="position:relative;display:inline-block">' + (src ? '<img class="dfimg" src="' + src + '">' : '<span style="font-size:12px;color:var(--mut)">Cargando foto...</span>') + '<button type="button" class="b sec" style="position:absolute;top:2px;right:2px;padding:0 6px;line-height:18px" title="Quitar" onclick="' + onq + '">✕</button></span> ';
+  }
+  s.ids.forEach(function (id) { if (s.quitar.indexOf(id) >= 0) return; n++; h += mini(s.cache[id], 'dedFotoQuitar(\'' + w + '\',\'' + id + '\')'); });
+  s.nuevas.forEach(function (u, i) { n++; h += mini(u, 'dedFotoQuitar(\'' + w + '\',\'n' + i + '\')'); });
+  h += '<input type="file" accept="image/*" multiple onchange="dedFotoElegir(\'' + w + '\',this)"> <span style="font-size:11px;color:var(--mut)">' + n + ' / 8 fotos</span>';
   box.innerHTML = h;
 }
 function dedFotoElegir(w, inp) {
-  var f = inp.files && inp.files[0];
-  if (!f) return;
-  DEDF.busy = true; dedErr('Procesando foto...');
-  dedComprimir(f).then(function (u) { DEDF[w].nuevo = u; DEDF[w].quitar = false; DEDF.busy = false; dedErr(''); dedFotoBox(w); })
+  var fs = Array.prototype.slice.call(inp.files || []);
+  if (!fs.length) return;
+  var s = DEDF[w], p = Promise.resolve();
+  DEDF.busy = true; dedErr('Procesando fotos...');
+  fs.forEach(function (f) {
+    p = p.then(function () {
+      var tot = s.ids.filter(function (id) { return s.quitar.indexOf(id) < 0; }).length + s.nuevas.length;
+      if (tot >= 8) throw new Error('Máximo 8 fotos por evidencia.');
+      return dedComprimir(f).then(function (u) { s.nuevas.push(u); dedFotoBox(w); });
+    });
+  });
+  p.then(function () { DEDF.busy = false; dedErr(''); dedFotoBox(w); })
     .catch(function (e) { DEDF.busy = false; dedErr(e.message); dedFotoBox(w); });
 }
-function dedFotoQuitar(w) {
+function dedFotoQuitar(w, ref) {
   var s = DEDF[w];
-  if (s.nuevo) s.nuevo = ''; else if (s.ex) s.quitar = true;
+  if (/^n\d+$/.test(ref)) s.nuevas.splice(+ref.slice(1), 1);
+  else if (s.quitar.indexOf(ref) < 0) s.quitar.push(ref);
   dedFotoBox(w);
 }
+function dedFotoInit(v) { return { ids: String(v || '').split(',').filter(Boolean), cache: {}, nuevas: [], quitar: [] }; }
 function dedFotoLinks(d) {
-  if (!d.fotoDano && !d.fotoRep) return '';
-  return '<div>' + (d.fotoDano ? '<a class="dfl" onclick="dedVerFoto(\'' + d.id + '\',\'d\')">📷 Daño</a>' : '') + (d.fotoRep ? '<a class="dfl" onclick="dedVerFoto(\'' + d.id + '\',\'r\')">🔧 Reparación</a>' : '') + '</div>';
+  var a = String(d.fotoDano || '').split(',').filter(Boolean), r = String(d.fotoRep || '').split(',').filter(Boolean);
+  if (!a.length && !r.length) return '';
+  return '<div>' + (a.length ? '<a class="dfl" onclick="dedVerFoto(\'' + d.id + '\',\'d\')">📷 Evidencia' + (a.length > 1 ? ' (' + a.length + ')' : '') + '</a>' : '') + (r.length ? '<a class="dfl" onclick="dedVerFoto(\'' + d.id + '\',\'r\')">🔧 Reparación' + (r.length > 1 ? ' (' + r.length + ')' : '') + '</a>' : '') + '</div>';
 }
 function dedVerFoto(id, w) {
   var d = dedPorId(id); if (!d) return;
-  var pid = w === 'd' ? d.fotoDano : d.fotoRep, tit = w === 'd' ? 'Evidencia Daño' : 'Evidencia Reparación';
-  dedModal('<h3 style="margin:0 0 6px">' + tit + '</h3><div style="font-size:13px"><b>' + esc(d.piloto) + '</b> · ' + esc(d.concepto) + '</div><div id="dv_i" style="margin-top:10px;text-align:center;color:var(--mut)">Cargando foto...</div><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="b sec" onclick="dedCerrar()">Cerrar</button></div>', 560);
-  var pon = function (u) { var e = $('dv_i'); if (e) e.innerHTML = '<img src="' + u + '" style="max-width:100%;border-radius:8px">'; };
-  if (DEDFOTOS[pid]) pon(DEDFOTOS[pid]);
-  else api('dedFotoGet', pid).then(function (u) { DEDFOTOS[pid] = u; pon(u); }).catch(function (e) { var x = $('dv_i'); if (x) x.textContent = 'No se pudo cargar la foto: ' + e.message; });
+  var ids = String(w === 'd' ? d.fotoDano : d.fotoRep).split(',').filter(Boolean), tit = w === 'd' ? 'Evidencia (daño / préstamo / otros)' : 'Evidencia Reparación';
+  dedModal('<h3 style="margin:0 0 6px">' + tit + '</h3><div style="font-size:13px"><b>' + esc(d.piloto) + '</b> · ' + esc(d.concepto) + '</div><div style="margin-top:10px;text-align:center;color:var(--mut)">' + ids.map(function (x, i) { return '<div id="dv_' + i + '" style="margin-bottom:8px">Cargando foto...</div>'; }).join('') + '</div><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="b sec" onclick="dedCerrar()">Cerrar</button></div>', 560);
+  ids.forEach(function (pid, i) {
+    var pon = function (u) { var e = $('dv_' + i); if (e) e.innerHTML = '<img src="' + u + '" style="max-width:100%;border-radius:8px">'; };
+    if (DEDFOTOS[pid]) pon(DEDFOTOS[pid]);
+    else api('dedFotoGet', pid).then(function (u) { DEDFOTOS[pid] = u; pon(u); }).catch(function (e) { var x = $('dv_' + i); if (x) x.textContent = 'No se pudo cargar la foto: ' + e.message; });
+  });
 }
 function dedForm2(w) {
   var tot = parseFloat($('df_tot').value) || 0, modo = $('df_modo').value, nq = $('df_nq'), cu = $('df_cu');
@@ -2717,7 +2736,7 @@ function dedForm2(w) {
 }
 function dedGuardarForm(id) {
   if (DEDF.busy) { dedErr('Espera a que termine de procesarse la foto.'); return; }
-  var o = { id: id || '', piloto: $('df_pil').value.trim(), tipo: $('df_tipo').value, concepto: $('df_con').value.trim(), total: parseFloat($('df_tot').value) || 0, modo: $('df_modo').value, cuota: parseFloat($('df_cu').value) || 0, siguiente: $('df_sig').value, nota: $('df_nota').value.trim(), fotoD: DEDF.d.nuevo, fotoR: DEDF.r.nuevo, quitarD: !!DEDF.d.quitar && !DEDF.d.nuevo, quitarR: !!DEDF.r.quitar && !DEDF.r.nuevo };
+  var o = { id: id || '', piloto: $('df_pil').value.trim(), tipo: $('df_tipo').value, concepto: $('df_con').value.trim(), total: parseFloat($('df_tot').value) || 0, modo: $('df_modo').value, cuota: parseFloat($('df_cu').value) || 0, siguiente: $('df_sig').value, nota: $('df_nota').value.trim(), fotoD: DEDF.d.nuevas, fotoR: DEDF.r.nuevas, quitarD: DEDF.d.quitar, quitarR: DEDF.r.quitar };
   if (!o.piloto) { dedErr('Escribe el nombre del piloto.'); return; }
   if (!(o.total > 0)) { dedErr('Escribe el total a descontar.'); return; }
   if (o.modo === 'quincenal' && !(o.cuota > 0)) { dedErr('Escribe la cantidad de quincenas o cuánto descontar por quincena.'); return; }
